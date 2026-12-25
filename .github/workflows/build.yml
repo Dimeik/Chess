@@ -10,6 +10,12 @@ jobs:
           for f in js wasm; do
             curl -fL -o app/src/main/assets/stockfish-19-lite-single.$f https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.$f
           done
+      - run: |
+          for c in w b; do for t in K Q R B N P; do
+            for s in cb:cburnett me:merida; do
+              curl -fL -o app/src/main/assets/${s%:*}_$c$t.svg https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${s#*:}/$c$t.svg
+            done
+          done; done
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
