@@ -26,3 +26,28 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with: { name: chess-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assets
+        shell: bash
+        run: |
+          unzip -o chess-project.zip
+          mkdir -p desktop/www
+          cp app/src/main/assets/* desktop/www/
+          for f in js wasm; do
+            curl -fL -o desktop/www/stockfish-19-single.$f https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-single.$f
+          done
+          python -m pip install chess==1.11.2
+          python -c 'import chess.svg
+          for k, v in chess.svg.PIECES.items(): open("desktop/www/cb_" + ("w" if k.isupper() else "b") + k.upper() + ".svg", "w").write("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\">" + v + "</svg>")'
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Build exe
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: chess-windows, path: desktop/dist/ChessCoach.exe }
